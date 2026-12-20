@@ -2,8 +2,7 @@
 import mongoose from "mongoose";
 
 const userSchema = new mongoose.Schema(
-  {
-    fullName: {
+  {fullName: {
       type: String,
       required: [true, "Full name is required"],
       trim: true,
@@ -41,6 +40,24 @@ const userSchema = new mongoose.Schema(
       type: String,
       enum: ["customer", "admin", "deliveryPartner"],
       default: "customer",
+    },
+    resetOtp: {
+      type: String,
+      select: false,
+    },
+    isOtpVerified: {
+      type: Boolean,
+      default: false,
+      select: false,
+    },
+    otpExpire: {
+      type: Date,
+      select: false,
+    },
+    resetOtpAttempts: {
+      type: Number,
+      default: 0,
+      select: false,
     },
 
     // isEmailVerified: {

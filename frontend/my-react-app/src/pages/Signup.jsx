@@ -1,37 +1,86 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { serverUrl } from "../App.jsx";
+import axios from "axios";
+import GoogleSignInButton from "../components/GoogleSignInButton.jsx";
+import { FaEye, FaEyeSlash } from "react-icons/fa";
+
+
 
 function Signup() {
   const [showPassword, setShowPassword] = useState(false);
+  const [role, setRole] = useState("user");
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [mobile, setMobile] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const handleSignUp = async (e) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+
+    try {
+      const result = await axios.post(
+        `${serverUrl}/api/auth/register`,
+        {
+          fullName,
+          email,
+          password,
+          mobile,
+          role,
+        },
+        {
+          withCredentials: true,
+        }
+      );
+
+      console.log(result.data);
+    } catch (error) {
+      console.log(error.response?.data || error.message);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#fff9f6] px-4 py-10">
-      <section className="w-full max-w-lg">
-        <header className="mb-7 text-center">
+    <main className="min-h-dvh w-full flex flex-col items-center justify-center bg-[#fff9f6] px-4 py-4">
+
+      <section className="w-full max-w-lg mx-auto">
+
+        {/* Header */}
+        <header className="mb-4 text-center">
           <h1 className="text-3xl font-extrabold text-[#ff4d2d]">
             SwadExpress
           </h1>
-          <p className="mt-2 text-sm text-gray-500">
+
+          <p className="mt-1 text-sm text-gray-500">
             Create an account and discover delicious food.
           </p>
         </header>
 
-        <div className="rounded-3xl border border-gray-200 bg-white p-6 shadow-xl sm:p-8">
+        {/* Signup Card */}
+        <div className="rounded-3xl border border-gray-200 bg-white p-5 shadow-xl sm:p-7">
+
           <h2 className="text-2xl font-bold text-gray-900">
             Create your account
           </h2>
-          <p className="mb-6 mt-2 text-sm text-gray-500">
+
+          <p className="mb-5 mt-2 text-sm text-gray-500">
             Join SwadExpress to order your favourite meals.
           </p>
 
-          <form className="space-y-4" onSubmit={(event) => event.preventDefault()}>
+          {/* Signup Form */}
+          <form className="space-y-3" onSubmit={handleSignUp}>
+
+            {/* Full Name */}
             <div>
               <label
                 htmlFor="signup-name"
-                className="mb-2 block text-sm font-semibold text-gray-700"
+                className="mb-1.5 block text-sm font-semibold text-gray-700"
               >
                 Full Name
               </label>
+
               <input
                 id="signup-name"
                 name="fullName"
@@ -39,17 +88,21 @@ function Signup() {
                 placeholder="Enter your full name"
                 autoComplete="name"
                 required
-                className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none transition focus:border-[#ff4d2d] focus:ring-2 focus:ring-orange-100"
+                className="w-full rounded-xl border border-gray-300 px-4 py-2.5 outline-none transition focus:border-[#ff4d2d] focus:ring-2 focus:ring-orange-100"
+                onChange={(e) => setFullName(e.target.value)}
+                value={fullName}
               />
             </div>
 
+            {/* Email */}
             <div>
               <label
                 htmlFor="signup-email"
-                className="mb-2 block text-sm font-semibold text-gray-700"
+                className="mb-1.5 block text-sm font-semibold text-gray-700"
               >
                 Email Address
               </label>
+
               <input
                 id="signup-email"
                 name="email"
@@ -57,35 +110,45 @@ function Signup() {
                 placeholder="you@example.com"
                 autoComplete="email"
                 required
-                className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none transition focus:border-[#ff4d2d] focus:ring-2 focus:ring-orange-100"
+                className="w-full rounded-xl border border-gray-300 px-4 py-2.5 outline-none transition focus:border-[#ff4d2d] focus:ring-2 focus:ring-orange-100"
+                onChange={(e) => setEmail(e.target.value)}
+                value={email}
               />
             </div>
 
+            {/* Phone */}
             <div>
               <label
                 htmlFor="signup-phone"
-                className="mb-2 block text-sm font-semibold text-gray-700"
+                className="mb-1.5 block text-sm font-semibold text-gray-700"
               >
-                Phone Number <span className="font-normal text-gray-400">(optional)</span>
+                Phone Number{" "}
+                <span className="font-normal text-gray-400">(optional)</span>
               </label>
+
               <input
                 id="signup-phone"
                 name="phone"
                 type="tel"
                 placeholder="Enter your phone number"
                 autoComplete="tel"
-                className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none transition focus:border-[#ff4d2d] focus:ring-2 focus:ring-orange-100"
+                className="w-full rounded-xl border border-gray-300 px-4 py-2.5 outline-none transition focus:border-[#ff4d2d] focus:ring-2 focus:ring-orange-100"
+                onChange={(e) => setMobile(e.target.value)}
+                value={mobile}
               />
             </div>
 
+            {/* Password */}
             <div>
               <label
                 htmlFor="signup-password"
-                className="mb-2 block text-sm font-semibold text-gray-700"
+                className="mb-1.5 block text-sm font-semibold text-gray-700"
               >
                 Password
               </label>
+
               <div className="flex items-center rounded-xl border border-gray-300 focus-within:border-[#ff4d2d] focus-within:ring-2 focus-within:ring-orange-100">
+
                 <input
                   id="signup-password"
                   name="password"
@@ -94,28 +157,73 @@ function Signup() {
                   autoComplete="new-password"
                   minLength={8}
                   required
-                  className="min-w-0 flex-1 rounded-xl px-4 py-3 outline-none"
+                  className="min-w-0 flex-1 rounded-xl px-4 py-2.5 outline-none"
+                  onChange={(e) => setPassword(e.target.value)}
+                  value={password}
                 />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((visible) => !visible)}
-                  className="px-4 text-sm font-semibold text-[#ff4d2d]"
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                >
-                  {showPassword ? "Hide" : "Show"}
-                </button>
+
+              <button 
+              type="button"
+             onClick={() => setShowPassword((visible) => !visible)}
+           className="px-4 text-[#ff4d2d] cursor-pointer flex items-center"
+         aria-label={showPassword ? "Hide password" : "Show password"}
+       >
+    {showPassword ? <FaEyeSlash size={20} /> : <FaEye size={20} />}
+  </button>
               </div>
             </div>
 
+            {/* Role Selection */}
+            <div>
+              <label className="mb-1.5 block text-sm font-semibold text-gray-700">
+                Select Your Role
+              </label>
+
+              <div className="grid grid-cols-3 gap-2">
+                {["user", "owner", "deliveryBoy"].map((item) => (
+                  <button
+                    key={item}
+                    type="button"
+                    onClick={() => setRole(item)}
+                    className={`rounded-xl border py-2.5 text-sm font-semibold capitalize transition ${
+                      role === item
+                        ? "border-[#ff4d2d] bg-[#ff4d2d] text-white"
+                        : "border-gray-300 text-gray-700 hover:border-[#ff4d2d]"
+                    }`}
+                  >
+                    {item === "deliveryBoy" ? "Delivery Boy" : item}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Signup Button */}
             <button
               type="submit"
-              className="w-full rounded-xl bg-[#ff4d2d] py-3.5 font-bold text-white shadow-md transition hover:bg-[#e64323] active:translate-y-0"
+              disabled={isSubmitting}
+              aria-busy={isSubmitting}
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#ff4d2d] py-3 font-bold text-white shadow-md transition hover:bg-[#e64323] disabled:cursor-not-allowed disabled:opacity-70"
             >
-              Create Account →
+              {isSubmitting && (
+                <span
+                  aria-hidden="true"
+                  className="h-5 w-5 animate-spin rounded-full border-2 border-current border-t-transparent"
+                />
+              )}
+              {isSubmitting ? "Creating your account..." : "Sign Up →"}
             </button>
+
+            {/* Google Button */}
+            <GoogleSignInButton
+              serverUrl={serverUrl}
+              label="Sign up with Google"
+              disabled={isSubmitting}
+            />
+
           </form>
 
-          <p className="mt-6 text-center text-sm text-gray-600">
+          {/* Signin Link */}
+          <p className="mt-5 text-center text-sm text-gray-600">
             Already have an account?{" "}
             <Link
               to="/signin"
@@ -124,6 +232,7 @@ function Signup() {
               Sign In
             </Link>
           </p>
+
         </div>
       </section>
     </main>

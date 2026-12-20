@@ -1,12 +1,21 @@
 
 import config from "./src/config/config.js";
 import express from "express";
+import cors from "cors";
 import cookieParser from "cookie-parser";
 import ConnectDB from "./src/db/db.js";
 import authRoutes from "./src/routes/auth.routes.js";
 
 
 const app = express();
+app.use(cors({
+  origin: "http://localhost:5173",
+  credentials: true
+}));
+
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
 app.use(express.json());
 app.use(cookieParser());
 
