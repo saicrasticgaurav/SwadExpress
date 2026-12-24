@@ -2,8 +2,11 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { serverUrl } from "../App.jsx";
 import axios from "axios";
-import GoogleSignInButton from "../components/GoogleSignInButton.jsx";
+import GoogleSignInButton from "./GoogleSignInButton.jsx";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
+import { useDispatch } from "react-redux";
+import { setUserData } from "../redux/userSlice.js";
+
 
 
 
@@ -15,6 +18,7 @@ function Signup() {
   const [password, setPassword] = useState("");
   const [mobile, setMobile] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const dispatch=useDispatch()
 
   const handleSignUp = async (e) => {
     e.preventDefault();
@@ -34,6 +38,7 @@ function Signup() {
           withCredentials: true,
         }
       );
+      dispatch(setUserData(result.data))
 
       console.log(result.data);
     } catch (error) {
@@ -119,19 +124,24 @@ function Signup() {
             {/* Phone */}
             <div>
               <label
-                htmlFor="signup-phone"
+                htmlFor="signup-mobile"
                 className="mb-1.5 block text-sm font-semibold text-gray-700"
               >
-                Phone Number{" "}
-                <span className="font-normal text-gray-400">(optional)</span>
+                Mobile Number{" "}
+                <span className="font-normal text-gray-400">(required)</span>
               </label>
 
               <input
-                id="signup-phone"
-                name="phone"
+                id="signup-mobile"
+                name="mobile"
                 type="tel"
+                inputMode="numeric"
+                maxLength={10}
                 placeholder="Enter your phone number"
                 autoComplete="tel"
+                pattern="[6-9][0-9]{9}"
+                required
+                title="Enter a valid 10-digit Indian mobile number"
                 className="w-full rounded-xl border border-gray-300 px-4 py-2.5 outline-none transition focus:border-[#ff4d2d] focus:ring-2 focus:ring-orange-100"
                 onChange={(e) => setMobile(e.target.value)}
                 value={mobile}
@@ -218,6 +228,8 @@ function Signup() {
               serverUrl={serverUrl}
               label="Sign up with Google"
               disabled={isSubmitting}
+              isSignup={true}
+              mobile={mobile}
             />
 
           </form>

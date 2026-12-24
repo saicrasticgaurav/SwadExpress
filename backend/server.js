@@ -5,6 +5,7 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 import ConnectDB from "./src/db/db.js";
 import authRoutes from "./src/routes/auth.routes.js";
+import userRouter from "./src/routes/user.route.js";
 
 
 const app = express();
@@ -21,6 +22,7 @@ app.use(cookieParser());
 
 app.use("/api/auth", authRoutes);
 const port = config.PORT;
+app.use("/api/user",userRouter);
 
 
 

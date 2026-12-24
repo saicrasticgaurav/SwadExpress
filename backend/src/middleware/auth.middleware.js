@@ -1,6 +1,5 @@
 import jwt from "jsonwebtoken";
 import config from "../config/config.js";
-
 export const protect = (req, res, next) => {
   try {
     const authHeader = req.headers.authorization;
@@ -31,3 +30,4 @@ export const protect = (req, res, next) => {
     });
   }
 };
+export default protect;

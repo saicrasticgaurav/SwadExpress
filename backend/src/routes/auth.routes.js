@@ -6,6 +6,7 @@ import {forgotPassword,resetPassword,verifyResetOtp,} from "../controllers/passw
 
 const router = express.Router();
 router.post("/register", registerUser);
+router.post("/signin", loginUser);
 router.post("/login", loginUser);
 router.post("/forgot-password", forgotPassword);
 router.post("/verify-reset-otp", verifyResetOtp);

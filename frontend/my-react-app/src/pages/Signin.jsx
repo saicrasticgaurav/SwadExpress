@@ -2,14 +2,17 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { serverUrl } from "../App.jsx";
 import axios from "axios";
-import GoogleSignInButton from "../components/GoogleSignInButton.jsx";
+import GoogleSignInButton from "./GoogleSignInButton.jsx";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
+import { setUserData } from "../redux/userSlice.js";
+import { useDispatch } from "react-redux";
 
 function Signin() {
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const dispatch=useDispatch()
 
   const handleSignIn = async (e) => {
     e.preventDefault();
@@ -17,7 +20,7 @@ function Signin() {
 
     try {
       const result = await axios.post(
-        `${serverUrl}/api/auth/login`,
+        `${serverUrl}/api/auth/signin`,
         {
           email,
           password,
@@ -26,6 +29,7 @@ function Signin() {
           withCredentials: true,
         }
       );
+     dispatch(setUserData(result.data))
 
       console.log(result.data);
     } catch (error) {
@@ -148,7 +152,11 @@ function Signin() {
             </button>
 
             {/* Google Button */}
-            <GoogleSignInButton serverUrl={serverUrl} disabled={isSubmitting} />
+            <GoogleSignInButton
+              serverUrl={serverUrl}
+              disabled={isSubmitting}
+              isSignup={false}
+            />
 
           </form>
 

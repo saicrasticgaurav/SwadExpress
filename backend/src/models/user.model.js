@@ -22,23 +22,33 @@ const userSchema = new mongoose.Schema(
       ],
     },
 
+    mobile: {
+      type: String,
+      required: [
+        function () {
+          return this.isNew;
+        },
+        "Mobile number is required",
+      ],
+      trim: true,
+      match: [/^[6-9]\d{9}$/, "Enter a valid 10-digit Indian mobile number"],
+    },
+
     phone: {
       type: String,
       trim: true,
-      default: null,
-      match: [/^[6-9]\d{9}$/, "Enter a valid 10-digit Indian mobile number"],
     },
 
     password: {
       type: String,
-      required: [true, "Password is required"],
+      required: false,
       minlength: [8, "Password must contain at least 8 characters"],
       select: false,
     },
 
     role: {
       type: String,
-      enum: ["customer", "admin", "deliveryPartner"],
+      enum: ["customer", "owner", "deliveryBoy"],
       default: "customer",
     },
     resetOtp: {
@@ -127,6 +137,12 @@ const userSchema = new mongoose.Schema(
 
 // Normalize email before validation and saving.
 userSchema.pre("validate", function () {
+  if (!this.mobile && this.phone) {
+    this.mobile = this.phone;
+  }
+  if (this.phone !== undefined) {
+    this.phone = undefined;
+  }
   if (this.email) {
     this.email = this.email.toLowerCase().trim();
   }

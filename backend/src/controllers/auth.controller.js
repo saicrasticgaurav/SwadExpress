@@ -6,7 +6,7 @@ import config from "../config/config.js";
 
 export const registerUser = async (req, res) => {
   try {
-    const { fullName, email, phone, password } = req.body;
+    const { fullName, email, mobile, password } = req.body;
 
     // 1. Check required fields
     if (
@@ -48,16 +48,12 @@ export const registerUser = async (req, res) => {
       });
     }
 
-    if (
-      phone !== undefined &&
-      phone !== null &&
-      phone !== "" &&
-      (typeof phone !== "string" ||
-        !/^[6-9]\d{9}$/.test(phone.trim()))
-    ) {
+    const normalizedMobile =
+      typeof mobile === "string" ? mobile.trim() : "";
+    if (!/^[6-9]\d{9}$/.test(normalizedMobile)) {
       return res.status(400).json({
         success: false,
-        message: "Enter a valid 10-digit Indian mobile number",
+        message: "A valid 10-digit Indian mobile number is required",
       });
     }
 
@@ -80,29 +76,39 @@ export const registerUser = async (req, res) => {
     const userData = {
       fullName: normalizedName,
       email: normalizedEmail,
+      mobile: normalizedMobile,
       password: hashedPassword,
     };
 
-    if (phone?.trim()) {
-      userData.phone = phone.trim();
-    }
-
     const user = await User.create(userData);
+    const token = jwt.sign(
+      { userId: user._id.toString(), role: user.role },
+      config.JWT_SECRET,
+      { expiresIn: "1d" }
+    );
 
     // 6. Return safe user data (never return password)
-    return res.status(201).json({
-      success: true,
-      message: "Account created successfully",
-      user: {
-        id: user._id,
-        fullName: user.fullName,
-        email: user.email,
-        phone: user.phone,
-        role: user.role,
-        isEmailVerified: user.isEmailVerified,
-        createdAt: user.createdAt,
-      },
-    });
+    return res
+      .cookie("token", token, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        maxAge: 24 * 60 * 60 * 1000,
+      })
+      .status(201)
+      .json({
+        success: true,
+        message: "Account created successfully",
+        user: {
+          id: user._id,
+          fullName: user.fullName,
+          email: user.email,
+          mobile: user.mobile,
+          role: user.role,
+          isEmailVerified: user.isEmailVerified,
+          createdAt: user.createdAt,
+        },
+      });
   } catch (error) {
     // Handle duplicate email index race conditions
     if (error.code === 11000) {
@@ -165,6 +171,13 @@ export const loginUser = async (req, res) => {
       });
     }
 
+    if (!user.password) {
+      return res.status(401).json({
+        success: false,
+        message: "This account uses Google sign-in. Please sign in with Google.",
+      });
+    }
+
     const isPasswordCorrect = await bcrypt.compare(
       password,
       user.password
@@ -176,9 +189,6 @@ export const loginUser = async (req, res) => {
         message: "Invalid email or password",
       });
     }
-
-    user.lastLoginAt = new Date();
-    await user.save();
 
     const token = jwt.sign(
       { userId: user._id.toString(), role: user.role },
@@ -201,7 +211,7 @@ export const loginUser = async (req, res) => {
           id: user._id,
           fullName: user.fullName,
           email: user.email,
-          phone: user.phone,
+          mobile: user.mobile,
           role: user.role,
           isEmailVerified: user.isEmailVerified,
         },
@@ -234,7 +244,7 @@ export const getCurrentUser = async (req, res) => {
         id: user._id,
         fullName: user.fullName,
         email: user.email,
-        phone: user.phone,
+        mobile: user.mobile,
         role: user.role,
         isEmailVerified: user.isEmailVerified,
         profileImage: user.profileImage,

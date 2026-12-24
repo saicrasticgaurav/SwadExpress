@@ -4,17 +4,32 @@ import { GoogleAuthProvider, signInWithPopup } from "firebase/auth";
 import { FcGoogle } from "react-icons/fc";
 import { auth } from "../../firebase.js";
 
+import { data } from "react-router-dom";
+import { setUserData } from "../redux/userSlice.js";
+import { useDispatch } from "react-redux";
+
 function GoogleSignInButton({
   serverUrl,
   label = "Continue with Google",
   disabled = false,
+  isSignup = false,
+  mobile = "",
 }) {
   const [isLoading, setIsLoading] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
   const [message, setMessage] = useState("");
   const [isError, setIsError] = useState(false);
+  const dispatch=useDispatch()
 
   const handleGoogleSignIn = async () => {
+    const normalizedMobile =
+      typeof mobile === "string" ? mobile.trim() : "";
+    if (isSignup && !/^[6-9]\d{9}$/.test(normalizedMobile)) {
+      setIsError(true);
+      setMessage("Enter a valid 10-digit mobile number to continue with Google.");
+      return;
+    }
+
     setIsLoading(true);
     setIsVerifying(false);
     setMessage("");
@@ -26,9 +41,16 @@ function GoogleSignInButton({
       setIsVerifying(true);
       const response = await axios.post(
         `${serverUrl}/api/auth/google-auth`,
-        { idToken },
+        {
+          idToken,
+          fullName: credential.user.displayName || "",
+          email: credential.user.email || "",
+          isSignup,
+          ...(isSignup ? { mobile: normalizedMobile } : {}),
+        },
         { withCredentials: true }
       );
+      dispatch(setUserData(response.data))
 
       setMessage(`Signed in as ${response.data.user.fullName}.`);
     } catch (error) {
